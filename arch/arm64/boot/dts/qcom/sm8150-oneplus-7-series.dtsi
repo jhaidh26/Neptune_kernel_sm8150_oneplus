@@ -579,8 +579,9 @@
 			cooling-maps {
 				map0 {
 					trip = <&skin_therm_trip0>;
+					/* Keep CPU7 at 1171.2 MHz with the capped LUT. */
 					cooling-device =
-						<&cpu0 9 9>, <&cpu4 13 13>, <&cpu7 16 16>,
+						<&cpu0 9 9>, <&cpu4 13 13>, <&cpu7 12 12>,
 						<&gpu THERMAL_NO_LIMIT (THERMAL_MAX_LIMIT - 1)>;
 				};
 
