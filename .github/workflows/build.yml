@@ -1,0 +1,25 @@
+name: Check QuinceROMs Neptune (15s)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Inspect QuinceROMs Neptune
+        run: |
+          echo "=== BRANCHES ==="
+          git ls-remote --heads https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git
+          echo "=== CLONE DEFAULT ==="
+          git clone --depth=1 https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git qneptune
+          cd qneptune
+          git branch -a
+          echo "=== KERNEL_VER ==="
+          head -n 6 Makefile
+          echo "=== HOTDOG_DTS ==="
+          find arch/arm64/boot/dts -iname "*hotdog*" -o -iname "*18865*" 2>/dev/null || true
+          echo "=== CONFIGS ==="
+          ls arch/arm64/configs/ arch/arm64/configs/vendor/ 2>/dev/null || true
+          echo "=== BUILD_SH ==="
+          head -n 25 build.sh 2>/dev/null || true
