@@ -1,4 +1,4 @@
-name: Check QuinceROMs Neptune (15s)
+name: Check QuinceROMs OP7T Build Info (15s)
 
 on:
   workflow_dispatch:
@@ -7,19 +7,17 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     steps:
-      - name: Inspect QuinceROMs Neptune
+      - name: Inspect OP7T Build Setup
         run: |
-          echo "=== BRANCHES ==="
-          git ls-remote --heads https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git
-          echo "=== CLONE DEFAULT ==="
-          git clone --depth=1 https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git qneptune
+          git clone --depth=10 -b 7.3.x-A17 https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git qneptune
           cd qneptune
-          git branch -a
-          echo "=== KERNEL_VER ==="
-          head -n 6 Makefile
-          echo "=== HOTDOG_DTS ==="
-          find arch/arm64/boot/dts -iname "*hotdog*" -o -iname "*18865*" 2>/dev/null || true
-          echo "=== CONFIGS ==="
-          ls arch/arm64/configs/ arch/arm64/configs/vendor/ 2>/dev/null || true
-          echo "=== BUILD_SH ==="
-          head -n 25 build.sh 2>/dev/null || true
+          echo "=== COMMITS ==="
+          git log -n 10 --oneline
+          echo "=== DTS_MAKEFILE ==="
+          grep -nE "18865|hotdog|op7t" arch/arm64/boot/dts/qcom/Makefile || true
+          echo "=== ABL_LAYOUT_AND_BUILD_SH ==="
+          cat scripts/AnyKernel3/guacamole-abl-layout 2>/dev/null || true
+          tail -n 60 build.sh
+          echo "=== KSU_BRANCH_CHECK ==="
+          git clone --depth=1 -b 7.3.x-A17-ksu https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git qksu
+          grep -E "CONFIG_KSU|CONFIG_LOCALVERSION|CONFIG_QCA_CLD_WLAN|CONFIG_EROFS" qksu/arch/arm64/configs/neptune_defconfig || true
