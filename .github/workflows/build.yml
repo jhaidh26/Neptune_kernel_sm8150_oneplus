@@ -7,10 +7,6 @@
           sudo mkswap /swapfile_build
           sudo swapon /swapfile_build
           free -h
-
-name: Build OP7T Neptune 7.3.x-A17
-
-
 on:
   workflow_dispatch:
 
