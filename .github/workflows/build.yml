@@ -1,23 +1,51 @@
-name: Check QuinceROMs OP7T Build Info (15s)
+name: Build OP7T Neptune 7.3.x-A17
 
 on:
   workflow_dispatch:
 
 jobs:
-  check:
+  build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Inspect OP7T Build Setup
+      - name: Install build dependencies
         run: |
-          git clone --depth=10 -b 7.3.x-A17 https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git qneptune
-          cd qneptune
-          echo "=== COMMITS ==="
-          git log -n 10 --oneline
-          echo "=== DTS_MAKEFILE ==="
-          grep -nE "18865|hotdog|op7t" arch/arm64/boot/dts/qcom/Makefile || true
-          echo "=== ABL_LAYOUT_AND_BUILD_SH ==="
-          cat scripts/AnyKernel3/guacamole-abl-layout 2>/dev/null || true
-          tail -n 60 build.sh
-          echo "=== KSU_BRANCH_CHECK ==="
-          git clone --depth=1 -b 7.3.x-A17-ksu https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git qksu
-          grep -E "CONFIG_KSU|CONFIG_LOCALVERSION|CONFIG_QCA_CLD_WLAN|CONFIG_EROFS" qksu/arch/arm64/configs/neptune_defconfig || true
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev dwarves lz4 rsync kmod cpio zip zstd libarchive-tools patchelf curl git python3
+
+      - name: Clone QuinceROMs Neptune 7.3.x-A17
+        run: |
+          git clone --depth=1 -b 7.3.x-A17 https://github.com/QuinceROMs/Neptune_kernel_sm8150_oneplus.git neptune
+
+      - name: Download Neutron Clang
+        run: |
+          mkdir -p clang && cd clang
+          curl -LO "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+          chmod +x antman
+          ./antman -S
+          ./antman --patch=glibc
+
+      - name: Build OP7T Kernel & DTB
+        run: |
+          export PATH="$PWD/clang/bin:$PATH"
+          cd neptune
+          echo "=== ANYKERNEL_INFO ==="
+          head -n 45 scripts/AnyKernel3/anykernel.sh || true
+          MAKE_ARGS="ARCH=arm64 LLVM=1 O=out"
+          make $MAKE_ARGS neptune_defconfig
+          make -j$(nproc) $MAKE_ARGS Image Image.gz
+          make -j$(nproc) $MAKE_ARGS qcom/sm8150-oneplus-op7t-18865.dtb qcom/sm8150-oneplus-op7t-18865-t0.dtbo qcom/sm8150-oneplus-op7t-18865-evt.dtbo qcom/sm8150-oneplus-op7t-18865-evt-second.dtbo
+
+      - name: Collect Output Files
+        run: |
+          mkdir -p release
+          cp neptune/out/arch/arm64/boot/Image release/
+          cp neptune/out/arch/arm64/boot/Image.gz release/
+          cp neptune/out/arch/arm64/boot/dts/qcom/sm8150-oneplus-op7t-18865.dtb release/dtb
+          cp neptune/out/arch/arm64/boot/dts/qcom/sm8150-oneplus-op7t-18865-*.dtbo release/ || true
+          ls -lh release/
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OP7T-Neptune-7.3-A17
+          path: release/
