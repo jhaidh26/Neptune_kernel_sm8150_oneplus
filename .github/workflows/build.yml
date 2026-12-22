@@ -1,12 +1,5 @@
+name: Build OP7T Neptune 7.3.x-A17
 
-- name: Free Disk & Add 10GB Swap (Fix OOM Kill)
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo fallocate -l 10G /swapfile_build
-          sudo chmod 600 /swapfile_build
-          sudo mkswap /swapfile_build
-          sudo swapon /swapfile_build
-          free -h
 on:
   workflow_dispatch:
 
@@ -17,10 +10,10 @@ jobs:
       - name: Free Disk & Add 10GB Swap (Fix OOM Kill)
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo fallocate -l 10G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          sudo fallocate -l 10G /swapfile_build
+          sudo chmod 600 /swapfile_build
+          sudo mkswap /swapfile_build
+          sudo swapon /swapfile_build
           free -h
 
       - name: Install build dependencies
